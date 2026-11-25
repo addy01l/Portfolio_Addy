@@ -1,0 +1,958 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #070b10;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+#css,
+#webgl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#css {
+  z-index: 1;
+  pointer-events: none;
+}
+
+#webgl {
+  z-index: 2;
+  pointer-events: none;
+}
+
+#monitor-os-root {
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  transform-style: preserve-3d;
+}
+
+/* ==================== BIOS BOOT OVERLAY ==================== */
+.bios-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #040705;
+  color: #e4f7df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.45s ease;
+}
+
+.bios-overlay.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bios-shell {
+  width: min(760px, 100%);
+  min-height: min(480px, 85vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 2px solid #2b4531;
+  background: radial-gradient(circle at top, #0a140d 0%, #030504 100%);
+  padding: 28px;
+  box-shadow: 0 0 40px rgba(71, 198, 207, 0.12);
+}
+
+.bios-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px dashed #35583d;
+  padding-bottom: 14px;
+  font-size: 13px;
+}
+
+.bios-header p,
+.bios-body p {
+  margin: 0 0 8px;
+  line-height: 1.55;
+}
+
+.bios-tag {
+  color: #7ee39b;
+  white-space: nowrap;
+}
+
+.bios-body {
+  padding: 22px 0;
+  font-size: 15px;
+}
+
+.bios-progress {
+  height: 14px;
+  border: 2px solid #d9f4d5;
+  padding: 2px;
+  margin: 16px 0;
+}
+
+.bios-progress span {
+  display: block;
+  height: 100%;
+  width: 24%;
+  background: #8ff0a4;
+  transition: width 0.5s ease-out;
+}
+
+.bios-status {
+  color: #8ff0a4;
+  font-weight: bold;
+}
+
+.bios-tip {
+  color: #9cb9a0;
+  font-size: 13px;
+  margin-top: 16px !important;
+}
+
+.bios-cursor {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: #e4f7df;
+  animation: biosBlink 0.7s step-end infinite;
+}
+
+@keyframes biosBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.bios-footer {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.bios-start-btn {
+  border: 3px solid #fff;
+  background: #000;
+  color: #fff;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.bios-start-btn:hover {
+  background: #fff;
+  color: #000;
+}
+
+/* ==================== HUD CONTROLS ==================== */
+.hud {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.hud-group {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(11, 18, 28, 0.84);
+  border: 1px solid rgba(117, 206, 214, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.hud button {
+  background: transparent;
+  color: #d6e9f2;
+  border: 1px solid transparent;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hud button:hover {
+  border-color: rgba(71, 198, 207, 0.65);
+  color: #fff;
+}
+
+.hud button.is-active {
+  background: #47c6cf;
+  color: #08121a;
+  font-weight: bold;
+}
+
+.hud-hint {
+  margin: 0;
+  padding: 4px 10px;
+  background: rgba(11, 18, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #b7d2de;
+  font-size: 11px;
+}
+
+/* ==================== FLAT / FULLSCREEN OVERLAY ==================== */
+.flat-os-overlay {
+  position: fixed;
+  inset: 64px 16px 16px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flat-os-overlay[hidden] {
+  display: none;
+}
+
+.is-flat-screen {
+  width: min(1024px, 100%) !important;
+  height: min(768px, 100%) !important;
+  border: 3px solid #2b3a4a;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* ==================== RETRO MONITOR OS (1024 x 768) ==================== */
+.os-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(155deg, #007e80 0%, #005b6b 65%, #004352 100%);
+  color: #111922;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 13px;
+  user-select: none;
+  overflow: hidden;
+}
+
+.os-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1001;
+  background: radial-gradient(circle at center, transparent 62%, rgba(0, 8, 14, 0.34) 100%);
+}
+
+.os-wallpaper-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+}
+
+.os-desktop-icons {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  height: calc(100% - 42px);
+  padding: 16px 14px;
+  width: 200px;
+}
+
+.os-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 82px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #f4fbff;
+  text-decoration: none;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.75);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.os-icon:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.os-icon__glyph {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.os-icon__label {
+  font-size: 11.5px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.os-windows-layer {
+  position: absolute;
+  inset: 0 0 36px 0;
+  pointer-events: none;
+}
+
+.os-window {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  background: #ece6d8;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #2b323b;
+  border-bottom: 2px solid #2b323b;
+  box-shadow: 4px 4px 0 rgba(7, 14, 22, 0.55);
+}
+
+.os-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  background: #5c6876;
+  color: #e6ecf2;
+  font-weight: bold;
+  font-size: 12.5px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.os-window.is-focused .os-titlebar {
+  background: linear-gradient(90deg, #0c3b75, #18649e);
+  color: #ffffff;
+}
+
+.os-titlebar:active {
+  cursor: grabbing;
+}
+
+.os-titlebar__controls {
+  display: flex;
+  gap: 3px;
+}
+
+.os-titlebar__controls button {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  background: #d8d1c3;
+  color: #111;
+  border-top: 1px solid #fff;
+  border-left: 1px solid #fff;
+  border-right: 1px solid #2a2f36;
+  border-bottom: 1px solid #2a2f36;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.os-window__body {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  user-select: text;
+  background: #f5f0e3;
+}
+
+/* OS App Content */
+.os-hero__badge {
+  display: inline-block;
+  padding: 3px 8px;
+  background: #0c3b75;
+  color: #fff;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.os-hero h1 {
+  margin: 0;
+  font-size: 32px;
+  color: #0e1e30;
+}
+
+.os-hero__role {
+  margin: 4px 0 2px;
+  font-weight: bold;
+  color: #0c3b75;
+  font-size: 14px;
+}
+
+.os-hero__tagline {
+  margin: 0 0 10px;
+  color: #265f66;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.os-hero__lead {
+  margin: 0 0 14px;
+  line-height: 1.5;
+  color: #202c38;
+}
+
+.os-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.os-stat {
+  border: 2px solid #2b3a4a;
+  background: #fffdf7;
+  padding: 8px;
+  text-align: center;
+}
+
+.os-stat strong {
+  display: block;
+  font-size: 18px;
+  color: #0c3b75;
+}
+
+.os-stat span {
+  font-size: 10.5px;
+  color: #3a4f61;
+}
+
+.os-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.os-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  background: #e2dac9;
+  color: #111;
+  text-decoration: none;
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #2a333d;
+  border-bottom: 2px solid #2a333d;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.os-btn:hover {
+  background: #ece5d6;
+}
+
+.os-btn--primary {
+  background: #f5d56e;
+}
+
+.os-btn--sm {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.os-doc h2 {
+  margin: 0 0 10px;
+  color: #0c3b75;
+  font-size: 18px;
+  border-bottom: 2px solid #c9c0ad;
+  padding-bottom: 4px;
+}
+
+.os-doc h3 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  color: #152536;
+}
+
+.os-muted {
+  color: #465b6e;
+  margin: 2px 0 8px;
+  font-size: 12px;
+}
+
+.os-bullets {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+  line-height: 1.48;
+}
+
+.os-bullets li {
+  margin-bottom: 5px;
+}
+
+.os-dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.os-dl dt {
+  font-weight: bold;
+  color: #21374a;
+}
+
+.os-dl dd {
+  margin: 0;
+}
+
+.os-dl a,
+.os-inline-link {
+  color: #0c3b75;
+  font-weight: bold;
+}
+
+.os-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.os-toolbar h2 {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.os-filter-row {
+  display: flex;
+  gap: 4px;
+}
+
+.os-chip-btn {
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  background: #e2dac9;
+  border: 1px solid #2b3a4a;
+  cursor: pointer;
+}
+
+.os-chip-btn.is-active {
+  background: #0c3b75;
+  color: #fff;
+}
+
+.os-proj-list {
+  display: grid;
+  gap: 10px;
+}
+
+.os-proj-card {
+  border: 2px solid #2b3a4a;
+  background: #fffdf6;
+  padding: 10px 12px;
+}
+
+.os-proj-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.os-proj-card h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #0c3b75;
+}
+
+.os-proj-card h3 span {
+  font-weight: normal;
+  color: #2a3947;
+}
+
+.os-proj-highlight {
+  display: inline-block;
+  margin-top: 2px;
+  color: #1f696e;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+.os-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 7px 0;
+}
+
+.os-tags span {
+  background: #cdece8;
+  border: 1px solid #355764;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.os-tags--lg span {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.os-timeline {
+  display: grid;
+  gap: 12px;
+}
+
+.os-timeline__item {
+  border-left: 4px solid #18649e;
+  background: #fffdf6;
+  border-top: 1px solid #cfc6b4;
+  border-right: 1px solid #cfc6b4;
+  border-bottom: 1px solid #cfc6b4;
+  padding: 10px 12px;
+}
+
+.os-timeline__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.os-timeline__head h3 {
+  margin: 0;
+}
+
+.os-badge {
+  background: #0c3b75;
+  color: #fff;
+  padding: 2px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Terminal */
+.os-terminal {
+  height: 100%;
+  min-height: 360px;
+  background: #071009;
+  color: #8df59b;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 2px inset #1c2d20;
+}
+
+.os-terminal__output {
+  flex: 1;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.os-terminal__prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  border-top: 1px dashed #244729;
+  padding-top: 8px;
+}
+
+.os-terminal__prompt input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #e6ffe9;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+/* Resume Sheet */
+.os-resume-sheet {
+  background: #fff;
+  border: 1px solid #bfb8a6;
+  padding: 16px 20px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.os-resume-sheet__header {
+  text-align: center;
+  border-bottom: 2px solid #111;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.os-resume-sheet__header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.os-resume-sheet__header p {
+  margin: 2px 0;
+}
+
+.os-resume-sheet h3 {
+  margin: 10px 0 4px;
+  border-bottom: 1px solid #333;
+  font-size: 12.5px;
+}
+
+.os-resume-sheet ul {
+  margin: 3px 0 6px;
+  padding-left: 16px;
+}
+
+.os-res-item {
+  margin-bottom: 6px;
+}
+
+/* Contact */
+.os-contact-cards {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.os-contact-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fffdf6;
+  border: 1px solid #2b3a4a;
+  padding: 6px 10px;
+}
+
+.os-form {
+  display: grid;
+  gap: 9px;
+}
+
+.os-form label {
+  display: grid;
+  gap: 3px;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.os-form input,
+.os-form textarea {
+  border: 2px inset #b8b09e;
+  padding: 6px;
+  font-family: inherit;
+  font-size: 12.5px;
+  background: #fff;
+}
+
+/* Taskbar & Start Menu */
+.os-taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  background: #d8d1c3;
+  border-top: 2px solid #ffffff;
+}
+
+.os-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  background: #d8d1c3;
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #222;
+  border-bottom: 2px solid #222;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.os-start-btn.is-active {
+  border-top: 2px solid #222;
+  border-left: 2px solid #222;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  background: #c7bfb0;
+}
+
+.os-win-flag {
+  color: #0c3b75;
+}
+
+.os-taskbar-tabs {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.os-task-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #d8d1c3;
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #222;
+  border-bottom: 2px solid #222;
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.os-task-tab.is-active {
+  background: #eee8da;
+  border-top: 2px solid #222;
+  border-left: 2px solid #222;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  font-weight: bold;
+}
+
+.os-tray {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 26px;
+  padding: 0 10px;
+  border-top: 1px solid #7d7668;
+  border-left: 1px solid #7d7668;
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+  font-size: 11.5px;
+}
+
+.os-tray-status {
+  color: #126b36;
+  font-weight: bold;
+}
+
+.os-start-menu {
+  position: absolute;
+  left: 4px;
+  bottom: 38px;
+  z-index: 1000;
+  width: 260px;
+  display: flex;
+  background: #d8d1c3;
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #222;
+  border-bottom: 2px solid #222;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.os-start-menu[hidden] {
+  display: none;
+}
+
+.os-start-menu__rail {
+  width: 28px;
+  background: linear-gradient(180deg, #0c3b75, #1b659e);
+  color: #fff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.os-start-menu__rail span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.os-start-menu__items {
+  flex: 1;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.os-start-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: #111;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.os-start-item:hover {
+  background: #0c3b75;
+  color: #fff;
+}
+
+.os-start-sep {
+  height: 1px;
+  background: #9e9686;
+  border-bottom: 1px solid #fff;
+  margin: 4px 2px;
+}
+
+@media (max-width: 720px) {
+  .bios-shell {
+    padding: 18px;
+  }
+  .bios-header {
+    flex-direction: column;
+  }
+  .os-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
