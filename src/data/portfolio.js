@@ -19,10 +19,10 @@ export const portfolio = {
   links: {
     github: "https://github.com/addy01l",
     githubHandle: "github.com/addy01l",
-    linkedin: "https://linkedin.com/in/adityaaadarsh",
+    linkedin: "https://www.linkedin.com/in/adityaaadarsh/",
     linkedinHandle: "linkedin.com/in/adityaaadarsh",
-    leetcode: "https://leetcode.com/u/addy_01",
-    leetcodeHandle: "leetcode.com/u/addy_01",
+    leetcode: "https://leetcode.com/u/addy_0l/",
+    leetcodeHandle: "leetcode.com/u/addy_0l",
     acmLive: "https://acmwebsite-1.onrender.com",
   },
   experience: [
@@ -224,7 +224,7 @@ export const portfolio = {
     "Android Development Certification",
   ],
   achievements: [
-    "Actively solving DSA problems on LeetCode (leetcode.com/u/addy_01), strengthening algorithmic thinking and coding efficiency.",
+    "Actively solving DSA problems on LeetCode (leetcode.com/u/addy_0l), strengthening algorithmic thinking and coding efficiency.",
     "Led cross-functional hackathon teams (3–5 members) to build and present full-stack and AI prototypes across disaster response, healthcare, and agriculture, cutting coordination overhead by 30%.",
   ],
 };
