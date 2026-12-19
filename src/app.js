@@ -11,6 +11,7 @@ let scene = null;
 let os = null;
 let currentMode = "loading";
 let isFlatMode = false;
+let cssScreenParent = null;
 
 function renderHud() {
   hudEl.innerHTML = `
@@ -66,17 +67,23 @@ function toggleFlatMode(enable) {
 
   if (enable) {
     scene.setFlatMode(true);
+    // CSS3DRenderer wraps each object in its own transformed element. Keep
+    // that exact parent so the monitor returns with its cached 3D transform.
+    cssScreenParent = monitorEl.parentElement;
     flatOverlay.hidden = false;
     flatOverlay.appendChild(monitorEl);
     monitorEl.classList.add("is-flat-screen");
-    monitorEl.style.transform = "";
   } else {
     monitorEl.classList.remove("is-flat-screen");
     monitorEl.style.width = `${SCREEN_WIDTH}px`;
     monitorEl.style.height = `${SCREEN_HEIGHT}px`;
     flatOverlay.hidden = true;
     const cameraElement = scene.cssRenderer.domElement.firstElementChild;
-    if (cameraElement) cameraElement.appendChild(monitorEl);
+    const returnParent = cssScreenParent?.isConnected
+      ? cssScreenParent
+      : cameraElement?.firstElementChild || cameraElement;
+    returnParent?.appendChild(monitorEl);
+    cssScreenParent = null;
     scene.setFlatMode(false);
     scene.syncCssScreenTransform();
   }
