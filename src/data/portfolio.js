@@ -1,6 +1,5 @@
 export const portfolio = {
   name: "Aditya Aadarsh",
-  shortName: "ADITYA",
   osName: "AdityaOS 98",
   role: "B.Tech Computer Science (AI & ML) Student",
   tagline: "Backend & APIs · System Design · DevOps · Machine Learning & GenAI",
@@ -17,13 +16,14 @@ export const portfolio = {
     "Actively practicing Data Structures & Algorithms on LeetCode to strengthen problem-solving and algorithmic efficiency.",
   ],
   links: {
+    website: "https://adityaaadarsh.vercel.app/",
+    websiteHandle: "adityaaadarsh.vercel.app",
     github: "https://github.com/addy01l",
     githubHandle: "github.com/addy01l",
     linkedin: "https://www.linkedin.com/in/adityaaadarsh/",
     linkedinHandle: "linkedin.com/in/adityaaadarsh",
     leetcode: "https://leetcode.com/u/addy_0l/",
     leetcodeHandle: "leetcode.com/u/addy_0l",
-    acmLive: "https://acmwebsite-1.onrender.com",
   },
   experience: [
     {

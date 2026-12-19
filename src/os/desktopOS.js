@@ -66,15 +66,19 @@ export class DesktopOS {
                 <span class="os-icon__label">${esc(item.label)}</span>
               </button>`
           ).join("")}
-          <a class="os-icon" href="${esc(p.links.github)}" target="_blank" rel="noreferrer" title="GitHub">
+          <a class="os-icon" href="${esc(p.links.website)}" target="_blank" rel="noopener noreferrer" title="Portfolio website">
+            <span class="os-icon__glyph">🌐</span>
+            <span class="os-icon__label">Website</span>
+          </a>
+          <a class="os-icon" href="${esc(p.links.github)}" target="_blank" rel="noopener noreferrer" title="GitHub">
             <span class="os-icon__glyph">🐙</span>
             <span class="os-icon__label">GitHub</span>
           </a>
-          <a class="os-icon" href="${esc(p.links.linkedin)}" target="_blank" rel="noreferrer" title="LinkedIn">
+          <a class="os-icon" href="${esc(p.links.linkedin)}" target="_blank" rel="noopener noreferrer" title="LinkedIn">
             <span class="os-icon__glyph">🔗</span>
             <span class="os-icon__label">LinkedIn</span>
           </a>
-          <a class="os-icon" href="${esc(p.links.leetcode)}" target="_blank" rel="noreferrer" title="LeetCode">
+          <a class="os-icon" href="${esc(p.links.leetcode)}" target="_blank" rel="noopener noreferrer" title="LeetCode">
             <span class="os-icon__glyph">⚡</span>
             <span class="os-icon__label">LeetCode</span>
           </a>
@@ -94,13 +98,16 @@ export class DesktopOS {
               )
               .join("")}
             <div class="os-start-sep"></div>
-            <a class="os-start-item" href="${esc(p.links.github)}" target="_blank" rel="noreferrer">
+            <a class="os-start-item" href="${esc(p.links.website)}" target="_blank" rel="noopener noreferrer">
+              <span>🌐</span><span>Portfolio (${esc(p.links.websiteHandle)})</span>
+            </a>
+            <a class="os-start-item" href="${esc(p.links.github)}" target="_blank" rel="noopener noreferrer">
               <span>🐙</span><span>GitHub (${esc(p.links.githubHandle)})</span>
             </a>
-            <a class="os-start-item" href="${esc(p.links.linkedin)}" target="_blank" rel="noreferrer">
+            <a class="os-start-item" href="${esc(p.links.linkedin)}" target="_blank" rel="noopener noreferrer">
               <span>🔗</span><span>LinkedIn</span>
             </a>
-            <a class="os-start-item" href="${esc(p.links.leetcode)}" target="_blank" rel="noreferrer">
+            <a class="os-start-item" href="${esc(p.links.leetcode)}" target="_blank" rel="noopener noreferrer">
               <span>⚡</span><span>LeetCode</span>
             </a>
             <div class="os-start-sep"></div>
@@ -273,10 +280,12 @@ export class DesktopOS {
       const onUp = () => {
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
       };
 
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
     });
 
     this.bindAppContentEvents(id, el);
@@ -360,6 +369,7 @@ export class DesktopOS {
           input.value = "";
           if (!cmd) return;
           this.commandLog.push(cmd);
+          if (this.commandLog.length > 100) this.commandLog.shift();
           this.commandIndex = -1;
           this.runTerminalCommand(cmd, el);
         }
@@ -410,6 +420,7 @@ export class DesktopOS {
       out.push(
         `Email: ${p.email}`,
         `Phone: ${p.phone}`,
+        `Website: ${p.links.website}`,
         `GitHub: ${p.links.github}`,
         `LinkedIn: ${p.links.linkedin}`,
         `LeetCode: ${p.links.leetcode}`
@@ -427,6 +438,9 @@ export class DesktopOS {
     }
 
     this.terminalHistory.push(...out);
+    if (this.terminalHistory.length > 100) {
+      this.terminalHistory.splice(0, this.terminalHistory.length - 100);
+    }
     const body = el.querySelector(".os-window__body");
     body.innerHTML = this.renderAppBody("terminal");
     this.bindAppContentEvents("terminal", el);
@@ -439,8 +453,11 @@ export class DesktopOS {
     state.el.remove();
     this.windows.delete(id);
     if (this.activeId === id) {
-      const remaining = Array.from(this.windows.values()).filter((w) => !w.minimized);
-      this.activeId = remaining.length ? remaining[remaining.length - 1].id : null;
+      const next = Array.from(this.windows.values())
+        .filter((w) => !w.minimized)
+        .sort((a, b) => Number(b.el.style.zIndex || 0) - Number(a.el.style.zIndex || 0))[0];
+      this.activeId = null;
+      if (next) this.focusWindow(next.id);
     }
     this.renderTaskbarTabs();
   }
@@ -556,9 +573,10 @@ export class DesktopOS {
             <dt>Location</dt><dd>${esc(p.location)}</dd>
             <dt>Email</dt><dd><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></dd>
             <dt>Phone</dt><dd>${esc(p.phone)}</dd>
-            <dt>GitHub</dt><dd><a href="${esc(p.links.github)}" target="_blank" rel="noreferrer">${esc(p.links.githubHandle)} ↗</a></dd>
-            <dt>LinkedIn</dt><dd><a href="${esc(p.links.linkedin)}" target="_blank" rel="noreferrer">${esc(p.links.linkedinHandle)} ↗</a></dd>
-            <dt>LeetCode</dt><dd><a href="${esc(p.links.leetcode)}" target="_blank" rel="noreferrer">${esc(p.links.leetcodeHandle)} ↗</a></dd>
+            <dt>Website</dt><dd><a href="${esc(p.links.website)}" target="_blank" rel="noopener noreferrer">${esc(p.links.websiteHandle)} ↗</a></dd>
+            <dt>GitHub</dt><dd><a href="${esc(p.links.github)}" target="_blank" rel="noopener noreferrer">${esc(p.links.githubHandle)} ↗</a></dd>
+            <dt>LinkedIn</dt><dd><a href="${esc(p.links.linkedin)}" target="_blank" rel="noopener noreferrer">${esc(p.links.linkedinHandle)} ↗</a></dd>
+            <dt>LeetCode</dt><dd><a href="${esc(p.links.leetcode)}" target="_blank" rel="noopener noreferrer">${esc(p.links.leetcodeHandle)} ↗</a></dd>
           </dl>
         </div>
       `;
@@ -600,7 +618,7 @@ export class DesktopOS {
                         <h3>${esc(proj.name)} — <span>${esc(proj.subtitle)}</span></h3>
                         <small class="os-proj-highlight">${esc(proj.highlight)}</small>
                       </div>
-                      <a class="os-btn os-btn--sm" href="${esc(proj.url)}" target="_blank" rel="noreferrer">${esc(proj.urlLabel)} ↗</a>
+                      <a class="os-btn os-btn--sm" href="${esc(proj.url)}" target="_blank" rel="noopener noreferrer">${esc(proj.urlLabel)} ↗</a>
                     </div>
                     <div class="os-tags">
                       ${proj.stack.map((s) => `<span>${esc(s)}</span>`).join("")}
@@ -637,7 +655,7 @@ export class DesktopOS {
                     </ul>
                     ${
                       job.link
-                        ? `<p><a class="os-inline-link" href="${esc(job.link)}" target="_blank" rel="noreferrer">Live Platform: ${esc(job.linkLabel)} ↗</a></p>`
+                        ? `<p><a class="os-inline-link" href="${esc(job.link)}" target="_blank" rel="noopener noreferrer">Live Platform: ${esc(job.linkLabel)} ↗</a></p>`
                         : ""
                     }
                   </article>`
@@ -800,6 +818,6 @@ export class DesktopOS {
       }
     };
     update();
-    this.clockTimer = setInterval(update, 1000);
+    this.clockTimer = setInterval(update, 30_000);
   }
 }

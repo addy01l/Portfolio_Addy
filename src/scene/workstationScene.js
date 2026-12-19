@@ -124,6 +124,12 @@ export class WorkstationScene {
     this.flatMode = false;
     this.pointer = new THREE.Vector2(0, 0);
     this.clock = new THREE.Clock();
+    this.frameRequest = null;
+    this.eventController = new AbortController();
+    this.desiredCamPos = new THREE.Vector3();
+    this.desiredCamTarget = new THREE.Vector3();
+    this.screenWorldPos = new THREE.Vector3();
+    this.screenWorldQuat = new THREE.Quaternion();
 
     this.keycaps = [];
     this.steamParticles = [];
@@ -201,7 +207,7 @@ export class WorkstationScene {
       powerPreference: "high-performance",
     });
     this.webglRenderer.setSize(w, h);
-    this.webglRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.webglRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.webglRenderer.shadowMap.enabled = true;
     this.webglRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.webglRenderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -626,12 +632,10 @@ export class WorkstationScene {
 
   syncCssScreenTransform() {
     this.scene.updateMatrixWorld(true);
-    const worldPos = new THREE.Vector3();
-    const worldQuat = new THREE.Quaternion();
-    this.screenAnchor.getWorldPosition(worldPos);
-    this.screenAnchor.getWorldQuaternion(worldQuat);
-    this.cssObject.position.copy(worldPos);
-    this.cssObject.quaternion.copy(worldQuat);
+    this.screenAnchor.getWorldPosition(this.screenWorldPos);
+    this.screenAnchor.getWorldQuaternion(this.screenWorldQuat);
+    this.cssObject.position.copy(this.screenWorldPos);
+    this.cssObject.quaternion.copy(this.screenWorldQuat);
   }
 
   initControls() {
@@ -646,16 +650,17 @@ export class WorkstationScene {
   }
 
   bindEvents() {
-    window.addEventListener("resize", () => this.onResize());
+    const { signal } = this.eventController;
+    window.addEventListener("resize", () => this.onResize(), { signal });
 
     window.addEventListener("pointermove", (e) => {
-      this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-    });
+      this.pointer.x = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      this.pointer.y = -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
+    }, { passive: true, signal });
 
     document.addEventListener("pointerdown", (e) => {
       if (this.freeCam || this.flatMode || this.mode === "loading") return;
-      if (e.target.closest("#monitor-os-root") || e.target.closest("#hud-controls") || e.target.closest("#bios-overlay")) {
+      if (!(e.target instanceof Element) || e.target.closest("#monitor-os-root, #hud-controls")) {
         return;
       }
       if (this.mode === "idle") {
@@ -665,13 +670,13 @@ export class WorkstationScene {
       } else if (this.mode === "desk") {
         this.setMode("idle");
       }
-    });
+    }, { signal });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this.mode === "monitor") {
         this.setMode("desk");
       }
-    });
+    }, { signal });
   }
 
   setMode(mode) {
@@ -697,7 +702,34 @@ export class WorkstationScene {
   }
 
   setFlatMode(enabled) {
+    if (this.flatMode === enabled) return;
     this.flatMode = enabled;
+    if (enabled) {
+      if (this.frameRequest !== null) cancelAnimationFrame(this.frameRequest);
+      this.frameRequest = null;
+    } else if (this.frameRequest === null) {
+      this.clock.start();
+      this.animate();
+    }
+  }
+
+  dispose() {
+    this.setFlatMode(true);
+    this.eventController.abort();
+    this.orbit?.dispose();
+    this.webglRenderer?.dispose();
+    this.scene?.traverse((object) => {
+      object.geometry?.dispose();
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.filter(Boolean).forEach((material) => {
+        for (const value of Object.values(material)) {
+          if (value?.isTexture) value.dispose();
+        }
+        material.dispose();
+      });
+    });
+    this.webglRenderer?.domElement.remove();
+    this.cssRenderer?.domElement.remove();
   }
 
   triggerKeyBounce() {
@@ -707,6 +739,7 @@ export class WorkstationScene {
   }
 
   onResize() {
+    if (!this.camera || !this.webglRenderer || !this.cssRenderer) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.camera.aspect = w / h;
@@ -722,8 +755,11 @@ export class WorkstationScene {
   }
 
   animate() {
-    requestAnimationFrame(() => this.animate());
-    if (this.flatMode) return;
+    if (this.flatMode) {
+      this.frameRequest = null;
+      return;
+    }
+    this.frameRequest = requestAnimationFrame(() => this.animate());
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;
@@ -731,8 +767,8 @@ export class WorkstationScene {
     if (this.freeCam) {
       this.orbit.update();
     } else {
-      const desiredPos = this.targetCamPos.clone();
-      const desiredTarget = this.targetCamTarget.clone();
+      const desiredPos = this.desiredCamPos.copy(this.targetCamPos);
+      const desiredTarget = this.desiredCamTarget.copy(this.targetCamTarget);
 
       if (this.mode === "idle") {
         desiredPos.x += Math.sin(elapsed * 0.35) * 90 + this.pointer.x * 80;

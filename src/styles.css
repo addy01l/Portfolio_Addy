@@ -37,126 +37,6 @@ body {
   transform-style: preserve-3d;
 }
 
-/* ==================== BIOS BOOT OVERLAY ==================== */
-.bios-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: #040705;
-  color: #e4f7df;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  transition: opacity 0.45s ease;
-}
-
-.bios-overlay.is-fading {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.bios-shell {
-  width: min(760px, 100%);
-  min-height: min(480px, 85vh);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border: 2px solid #2b4531;
-  background: radial-gradient(circle at top, #0a140d 0%, #030504 100%);
-  padding: 28px;
-  box-shadow: 0 0 40px rgba(71, 198, 207, 0.12);
-}
-
-.bios-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  border-bottom: 1px dashed #35583d;
-  padding-bottom: 14px;
-  font-size: 13px;
-}
-
-.bios-header p,
-.bios-body p {
-  margin: 0 0 8px;
-  line-height: 1.55;
-}
-
-.bios-tag {
-  color: #7ee39b;
-  white-space: nowrap;
-}
-
-.bios-body {
-  padding: 22px 0;
-  font-size: 15px;
-}
-
-.bios-progress {
-  height: 14px;
-  border: 2px solid #d9f4d5;
-  padding: 2px;
-  margin: 16px 0;
-}
-
-.bios-progress span {
-  display: block;
-  height: 100%;
-  width: 24%;
-  background: #8ff0a4;
-  transition: width 0.5s ease-out;
-}
-
-.bios-status {
-  color: #8ff0a4;
-  font-weight: bold;
-}
-
-.bios-tip {
-  color: #9cb9a0;
-  font-size: 13px;
-  margin-top: 16px !important;
-}
-
-.bios-cursor {
-  display: inline-block;
-  width: 10px;
-  height: 14px;
-  margin-left: 6px;
-  vertical-align: middle;
-  background: #e4f7df;
-  animation: biosBlink 0.7s step-end infinite;
-}
-
-@keyframes biosBlink {
-  50% {
-    opacity: 0;
-  }
-}
-
-.bios-footer {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.bios-start-btn {
-  border: 3px solid #fff;
-  background: #000;
-  color: #fff;
-  padding: 10px 18px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: bold;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
-.bios-start-btn:hover {
-  background: #fff;
-  color: #000;
-}
-
 /* ==================== HUD CONTROLS ==================== */
 .hud {
   position: fixed;
@@ -233,7 +113,9 @@ body {
 
 .is-flat-screen {
   width: min(1024px, 100%) !important;
-  height: min(768px, 100%) !important;
+  height: auto !important;
+  max-height: 100%;
+  aspect-ratio: 4 / 3;
   border: 3px solid #2b3a4a;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
 }
@@ -946,12 +828,6 @@ body {
 }
 
 @media (max-width: 720px) {
-  .bios-shell {
-    padding: 18px;
-  }
-  .bios-header {
-    flex-direction: column;
-  }
   .os-stats-row {
     grid-template-columns: repeat(2, 1fr);
   }
